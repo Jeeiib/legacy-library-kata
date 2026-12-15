@@ -16,10 +16,12 @@ describe('LibraryController', () => {
     req['userName'] = 'Alice';
 
     const loan = controller.createLoan(req);
-    // Weak assertion: just checks not null
-    expect(loan).not.toBeNull();
+    // Assertions renforcées (partie 1B) : on vérifie le contenu, pas seulement « non nul ».
+    expect(loan?.book.isbn).toBe('123-456');
+    expect(loan?.user.name).toBe('Alice');
 
     const loans = controller.getUserLoans('Alice');
-    expect(loans != null && loans.length >= 1).toBe(true);
+    expect(loans).toHaveLength(1);
+    expect(loans?.[0].book.isbn).toBe('123-456');
   });
 });
