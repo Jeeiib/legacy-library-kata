@@ -156,7 +156,7 @@ export class LibraryManager {
   add(a: number, b: number): number { return a + b; }
   sub(a: number, b: number): number { return a - b; }
   mul(a: number, b: number): number { return a * b; }
-  div(a: number, b: number): number { if (b == 0) return 0; return Math.trunc(a / b); }
+  div(a: number, b: number): number { if (b == 0) throw new Error('Division by zero'); return Math.trunc(a / b); }
 
   step1(): void { console.log('step1'); }
   step2(): void { console.log('step2'); }
@@ -270,6 +270,7 @@ export class LibraryManager {
     const user = this.findUser(userName);
     const book = this.findBook(isbn);
     if (book == null || user == null) return false;
+    if (user.loans.some((loan) => loan.book === book)) return false;
     if (book.isBorrowed) {
       console.log('Reserved: ' + isbn + ' by ' + userName);
       return true;

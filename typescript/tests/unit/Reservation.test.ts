@@ -23,9 +23,17 @@ describe('LibraryManager · réservations', () => {
     expect(reserved).toBe(true);
   });
 
-  it.todo('on ne peut pas réserver un livre disponible');
+  it('on ne peut pas réserver un livre disponible', () => {
+    expect(manager.reserve('123-456', 'Alice')).toBe(false);
+  });
 
-  it.todo('on ne peut pas réserver un livre inconnu');
+  it('on ne peut pas réserver un livre inconnu', () => {
+    expect(manager.reserve('000-000', 'Alice')).toBe(false);
+  });
 
-  it.todo("on ne peut pas réserver un livre qu'on a soi-même emprunté");
+  it("on ne peut pas réserver un livre qu'on a soi-même emprunté", () => {
+    manager.createLoan('123-456', 'Alice');
+
+    expect(manager.reserve('123-456', 'Alice')).toBe(false);
+  });
 });
