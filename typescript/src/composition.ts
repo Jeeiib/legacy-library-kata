@@ -1,3 +1,4 @@
+import { ConsoleNotifier, type LoanListener } from './LoanListener.js';
 import { Calculator } from './Calculator.js';
 import { defaultLoanPolicies } from './policies/defaultPolicies.js';
 import { InMemoryLoanPolicyRegistry } from './policies/LoanPolicy.js';
@@ -20,13 +21,20 @@ export interface Services {
 }
 
 // Point unique d'assemblage des dépendances.
-export function createServices(random: () => number = () => Math.random()): Services {
+export interface ServiceOptions {
+  random?: () => number;
+  listeners?: readonly LoanListener[];
+}
+
+export function createServices(
+  { random = () => Math.random(), listeners = [new ConsoleNotifier()] }: ServiceOptions = {},
+): Services {
   const bookService = new BookService(new InMemoryBookRepository());
   const userService = new UserService(new InMemoryUserRepository());
   return {
     bookService,
     userService,
-    loanService: new LoanService(bookService, userService, new InMemoryLoanRepository(), new InMemoryLoanPolicyRegistry(defaultLoanPolicies)),
+    loanService: new LoanService(bookService, userService, new InMemoryLoanRepository(), new InMemoryLoanPolicyRegistry(defaultLoanPolicies), listeners),
     reservationService: new ReservationService(bookService, userService),
     fineService: new FineService(random),
     calculator: new Calculator(),

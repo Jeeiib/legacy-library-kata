@@ -1,3 +1,4 @@
+import type { LoanListener } from '../LoanListener.js';
 import { LoanRefusedError } from '../errors.js';
 import { Loan } from '../Loan.js';
 import type { LoanRepository } from '../repositories/LoanRepository.js';
@@ -12,6 +13,7 @@ export class LoanService {
     private readonly userService: UserService,
     private readonly loans: LoanRepository,
     private readonly policies: LoanPolicyRegistry,
+    private readonly listeners: readonly LoanListener[] = [],
   ) {}
 
   createLoan(isbn: string, userName: string): Loan | null {
@@ -25,6 +27,7 @@ export class LoanService {
     book.markBorrowed();
     user.addLoan(loan);
     this.loans.add(loan);
+    this.listeners.forEach((listener) => listener.onBookBorrowed(book, user));
     return loan;
   }
 
