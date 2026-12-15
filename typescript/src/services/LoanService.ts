@@ -1,3 +1,4 @@
+import { LoanRefusedError } from '../errors.js';
 import { Loan } from '../Loan.js';
 import type { LoanRepository } from '../repositories/LoanRepository.js';
 import type { LoanPolicyRegistry } from '../policies/LoanPolicy.js';
@@ -18,11 +19,12 @@ export class LoanService {
     const book = this.bookService.findBook(isbn);
     if (book == null || user == null || book.isBorrowed) return null;
     this.assertWithinLimit(user);
+    if (!book.isLendable()) throw new LoanRefusedError('Cannot borrow EBooks!');
 
-    book.borrow(user);
     const loan = new Loan(book, user);
-    this.loans.add(loan);
     book.markBorrowed();
+    user.addLoan(loan);
+    this.loans.add(loan);
     return loan;
   }
 
@@ -33,7 +35,7 @@ export class LoanService {
   private assertWithinLimit(user: User): void {
     const policy = this.policies.forUserType(user.type);
     if (policy != null && user.loans.length >= policy.maxLoans) {
-      throw new Error(policy.refusalMessage);
+      throw new LoanRefusedError(policy.refusalMessage);
     }
   }
 }

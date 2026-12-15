@@ -17,16 +17,16 @@ describe('LibraryManager · caractérisation', () => {
     vi.restoreAllMocks();
   });
 
-  describe('Book.borrow appelé directement', () => {
-    // BUG ? l'erreur est levée APRÈS l'enregistrement : l'emprunt refusé est quand même gardé.
-    it("refuse le 4e livre d'un étudiant mais garde l'emprunt et marque le livre emprunté", () => {
-      const alice = manager.findUser('Alice')!;
+  describe('emprunt refusé par la limite', () => {
+    // Avant : Book.borrow enregistrait l'emprunt puis levait l'erreur (emprunt fantôme).
+    // Maintenant : la limite est vérifiée avant, rien n'est enregistré.
+    it("refuse le 4e livre d'un étudiant sans enregistrer d'emprunt ni marquer le livre emprunté", () => {
       const books = ['111', '222', '333', '444'].map((isbn) => TestData.addBook(isbn));
-      books.slice(0, 3).forEach((book) => book.borrow(alice));
+      books.slice(0, 3).forEach((book) => manager.createLoan(book.isbn, 'Alice'));
 
-      expect(() => books[3].borrow(alice)).toThrow('Too many loans');
-      expect(alice.loans).toHaveLength(4);
-      expect(books[3].isBorrowed).toBe(true);
+      expect(() => manager.createLoan('444', 'Alice')).toThrow('Students max 3 loans');
+      expect(manager.listLoansFor('Alice')).toHaveLength(3);
+      expect(books[3].isBorrowed).toBe(false);
     });
   });
 
