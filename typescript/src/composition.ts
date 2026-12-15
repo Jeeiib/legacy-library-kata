@@ -1,4 +1,5 @@
 import { ConsoleNotifier, type LoanListener } from './LoanListener.js';
+import { seededDatabase, type InMemoryDatabase } from './InMemoryDatabase.js';
 import { Calculator } from './Calculator.js';
 import { defaultLoanPolicies } from './policies/defaultPolicies.js';
 import { InMemoryLoanPolicyRegistry } from './policies/LoanPolicy.js';
@@ -22,19 +23,20 @@ export interface Services {
 
 // Point unique d'assemblage des dépendances.
 export interface ServiceOptions {
+  database?: InMemoryDatabase;
   random?: () => number;
   listeners?: readonly LoanListener[];
 }
 
 export function createServices(
-  { random = () => Math.random(), listeners = [new ConsoleNotifier()] }: ServiceOptions = {},
+  { database = seededDatabase(), random = () => Math.random(), listeners = [new ConsoleNotifier()] }: ServiceOptions = {},
 ): Services {
-  const bookService = new BookService(new InMemoryBookRepository());
-  const userService = new UserService(new InMemoryUserRepository());
+  const bookService = new BookService(new InMemoryBookRepository(database));
+  const userService = new UserService(new InMemoryUserRepository(database));
   return {
     bookService,
     userService,
-    loanService: new LoanService(bookService, userService, new InMemoryLoanRepository(), new InMemoryLoanPolicyRegistry(defaultLoanPolicies), listeners),
+    loanService: new LoanService(bookService, userService, new InMemoryLoanRepository(database), new InMemoryLoanPolicyRegistry(defaultLoanPolicies), listeners),
     reservationService: new ReservationService(bookService, userService),
     fineService: new FineService(random),
     calculator: new Calculator(),

@@ -1,16 +1,16 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { DatabaseHelper } from '../../src/DatabaseHelper.js';
+import { createServices } from '../../src/composition.js';
+import { seededDatabase } from '../../src/InMemoryDatabase.js';
 import { LibraryManager } from '../../src/LibraryManager.js';
 import { TestData } from '../TestData.js';
 
 // Étape 3 · Emprunter un livre avec createLoan.
 describe('LibraryManager · emprunter un livre', () => {
-  const manager = new LibraryManager();
+  let manager: LibraryManager;
 
   beforeEach(() => {
-    // La « base de données » est partagée par tous les tests (tableaux statiques) :
-    // on la remet dans son état de départ avant chaque test.
-    DatabaseHelper.reset();
+    const database = seededDatabase();
+    manager = new LibraryManager(createServices({ database }));
   });
 
   it('un étudiant emprunte un livre disponible', () => {

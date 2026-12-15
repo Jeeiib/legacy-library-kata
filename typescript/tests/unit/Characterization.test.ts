@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DatabaseHelper } from '../../src/DatabaseHelper.js';
+import { createServices } from '../../src/composition.js';
+import { seededDatabase } from '../../src/InMemoryDatabase.js';
 import { LibraryManager } from '../../src/LibraryManager.js';
 import { TestData } from '../TestData.js';
 
@@ -7,10 +8,13 @@ import { TestData } from '../TestData.js';
 // même quand c'est étrange. Les comportements suspects sont marqués « BUG ? » et seront
 // tranchés pendant le refactoring (partie 2), pas ici.
 describe('LibraryManager · caractérisation', () => {
-  const manager = new LibraryManager();
+  let manager: LibraryManager;
+  let data: ReturnType<typeof TestData.for>;
 
   beforeEach(() => {
-    DatabaseHelper.reset();
+    const database = seededDatabase();
+    manager = new LibraryManager(createServices({ database }));
+    data = TestData.for(database);
   });
 
   afterEach(() => {
@@ -21,7 +25,7 @@ describe('LibraryManager · caractérisation', () => {
     // Avant : Book.borrow enregistrait l'emprunt puis levait l'erreur (emprunt fantôme).
     // Maintenant : la limite est vérifiée avant, rien n'est enregistré.
     it("refuse le 4e livre d'un étudiant sans enregistrer d'emprunt ni marquer le livre emprunté", () => {
-      const books = ['111', '222', '333', '444'].map((isbn) => TestData.addBook(isbn));
+      const books = ['111', '222', '333', '444'].map((isbn) => data.addBook(isbn));
       books.slice(0, 3).forEach((book) => manager.createLoan(book.isbn, 'Alice'));
 
       expect(() => manager.createLoan('444', 'Alice')).toThrow('Students max 3 loans');

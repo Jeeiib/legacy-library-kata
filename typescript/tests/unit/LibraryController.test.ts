@@ -1,13 +1,8 @@
-import { beforeEach, describe, expect, it } from 'vitest';
-import { DatabaseHelper } from '../../src/DatabaseHelper.js';
+import { describe, expect, it } from 'vitest';
 import { LibraryController } from '../../src/LibraryController.js';
 
 // Test d'origine du projet. Partie libre : que vérifie-t-il vraiment ?
 describe('LibraryController', () => {
-  beforeEach(() => {
-    DatabaseHelper.reset();
-  });
-
   it('testCreateLoanAndList', () => {
     const controller = new LibraryController();
 

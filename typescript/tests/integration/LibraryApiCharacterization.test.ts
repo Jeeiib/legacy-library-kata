@@ -1,15 +1,19 @@
 import request from 'supertest';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { DatabaseHelper } from '../../src/DatabaseHelper.js';
-import { createApp } from '../../src/LibraryController.js';
+import { createServices } from '../../src/composition.js';
+import { seededDatabase } from '../../src/InMemoryDatabase.js';
+import { createApp, LibraryController } from '../../src/LibraryController.js';
 import { TestData } from '../TestData.js';
 
 // Partie 1B · Caractérisation de l'API : ce qu'elle répond AUJOURD'HUI.
 describe('API de la bibliothèque · caractérisation', () => {
-  const app = createApp();
+  let app: ReturnType<typeof createApp>;
+  let data: ReturnType<typeof TestData.for>;
 
   beforeEach(() => {
-    DatabaseHelper.reset();
+    const database = seededDatabase();
+    app = createApp(new LibraryController(createServices({ database })));
+    data = TestData.for(database);
   });
 
   it('POST /loans avec un livre inconnu répond 404', async () => {
@@ -36,8 +40,8 @@ describe('API de la bibliothèque · caractérisation', () => {
   });
 
   it("POST /loans au-delà de la limite d'emprunt répond 422 avec le motif", async () => {
-    TestData.addUser('Gaston', 'GUEST');
-    TestData.addBook('111');
+    data.addUser('Gaston', 'GUEST');
+    data.addBook('111');
     await request(app).post('/loans').send({ isbn: '111', userName: 'Gaston' });
 
     const response = await request(app).post('/loans').send({ isbn: '123-456', userName: 'Gaston' });

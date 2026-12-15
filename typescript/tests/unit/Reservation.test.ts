@@ -1,15 +1,15 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { DatabaseHelper } from '../../src/DatabaseHelper.js';
+import { createServices } from '../../src/composition.js';
+import { seededDatabase } from '../../src/InMemoryDatabase.js';
 import { LibraryManager } from '../../src/LibraryManager.js';
 
 // Étape 5 · Réserver un livre avec reserve.
 describe('LibraryManager · réservations', () => {
-  const manager = new LibraryManager();
+  let manager: LibraryManager;
 
   beforeEach(() => {
-    // La « base de données » est partagée par tous les tests (tableaux statiques) :
-    // on la remet dans son état de départ avant chaque test.
-    DatabaseHelper.reset();
+    const database = seededDatabase();
+    manager = new LibraryManager(createServices({ database }));
   });
 
   it("on peut réserver un livre emprunté par quelqu'un d'autre", () => {

@@ -1,4 +1,4 @@
-import { DatabaseHelper } from '../DatabaseHelper.js';
+import type { InMemoryDatabase } from '../InMemoryDatabase.js';
 import type { Loan } from '../Loan.js';
 
 export interface LoanRepository {
@@ -7,7 +7,11 @@ export interface LoanRepository {
 }
 
 export class InMemoryLoanRepository implements LoanRepository {
-  constructor(private readonly loans: Loan[] = DatabaseHelper.loans) {}
+  private readonly loans: Loan[];
+
+  constructor(database: InMemoryDatabase) {
+    this.loans = database.loans;
+  }
 
   findAll(): readonly Loan[] { return this.loans; }
 

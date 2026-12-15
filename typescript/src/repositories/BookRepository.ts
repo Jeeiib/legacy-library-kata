@@ -1,5 +1,5 @@
 import type { Book } from '../Book.js';
-import { DatabaseHelper } from '../DatabaseHelper.js';
+import type { InMemoryDatabase } from '../InMemoryDatabase.js';
 
 export interface BookRepository {
   findByIsbn(isbn: string): Book | null;
@@ -7,9 +7,13 @@ export interface BookRepository {
   add(book: Book): void;
 }
 
-// Pour l'instant adossé aux tableaux de DatabaseHelper (l'état global sera traité plus tard).
+// Adossé à une InMemoryDatabase injectée.
 export class InMemoryBookRepository implements BookRepository {
-  constructor(private readonly books: Book[] = DatabaseHelper.books) {}
+  private readonly books: Book[];
+
+  constructor(database: InMemoryDatabase) {
+    this.books = database.books;
+  }
 
   findByIsbn(isbn: string): Book | null {
     return this.books.find((book) => book.isbn === isbn) ?? null;

@@ -1,8 +1,8 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import type { Book } from '../../src/Book.js';
 import type { Borrower } from '../../src/Borrower.js';
-import { DatabaseHelper } from '../../src/DatabaseHelper.js';
 import { createServices } from '../../src/composition.js';
+import { seededDatabase } from '../../src/InMemoryDatabase.js';
 import type { LoanListener } from '../../src/LoanListener.js';
 import { TestData } from '../TestData.js';
 
@@ -14,17 +14,14 @@ class RecordingListener implements LoanListener {
 }
 
 describe('LoanService · événement « livre emprunté »', () => {
-  beforeEach(() => {
-    DatabaseHelper.reset();
-  });
-
   // Casse attrapée : listener non appelé, ou appelé avec le mauvais livre / emprunteur, ou appelé pour un refus.
   it("prévient les listeners avec le livre et l'emprunteur, et seulement si l'emprunt réussit", () => {
     const listener = new RecordingListener();
-    const { loanService, bookService, userService } = createServices({ listeners: [listener] });
+    const database = seededDatabase();
+    const { loanService, bookService, userService } = createServices({ database, listeners: [listener] });
 
     loanService.createLoan('123-456', 'Alice');
-    TestData.addBook('222');
+    TestData.for(database).addBook('222');
     loanService.createLoan('123-456', 'Bob'); // déjà emprunté : refusé sans événement
 
     expect(listener.events).toHaveLength(1);

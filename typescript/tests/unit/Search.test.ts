@@ -1,16 +1,18 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { DatabaseHelper } from '../../src/DatabaseHelper.js';
+import { createServices } from '../../src/composition.js';
+import { seededDatabase } from '../../src/InMemoryDatabase.js';
 import { LibraryManager } from '../../src/LibraryManager.js';
 import { TestData } from '../TestData.js';
 
 // Étape 2 · Rechercher un livre ou un utilisateur.
 describe('LibraryManager · recherche', () => {
-  const manager = new LibraryManager();
+  let manager: LibraryManager;
+  let data: ReturnType<typeof TestData.for>;
 
   beforeEach(() => {
-    // La « base de données » est partagée par tous les tests (tableaux statiques) :
-    // on la remet dans son état de départ avant chaque test.
-    DatabaseHelper.reset();
+    const database = seededDatabase();
+    manager = new LibraryManager(createServices({ database }));
+    data = TestData.for(database);
   });
 
   it('trouve un livre grâce à son ISBN', () => {
@@ -40,7 +42,7 @@ describe('LibraryManager · recherche', () => {
   });
 
   it('trouve un livre ajouté par le test', () => {
-    const added = TestData.addBook('111');
+    const added = data.addBook('111');
 
     expect(manager.findBook('111')).toBe(added);
   });
