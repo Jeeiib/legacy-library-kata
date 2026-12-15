@@ -1,34 +1,33 @@
 import express from 'express';
 import { toBookDto, toLoanDto, toUserDto, type BookDto, type LoanDto, type UserDto } from './api/dto.js';
-import { LibraryManager } from './LibraryManager.js';
+import { createServices, type Services } from './composition.js';
 
 export class LibraryController {
-  private manager = new LibraryManager();
+  constructor(private readonly services: Pick<Services, 'bookService' | 'userService' | 'loanService'> = createServices()) {}
 
   // POST /loans
   createLoan(request: Record<string, string>): LoanDto | null {
-    const loan = this.manager.createLoan(request['isbn'], request['userName']);
+    const loan = this.services.loanService.createLoan(request['isbn'], request['userName']);
     return loan != null ? toLoanDto(loan) : null;
   }
 
   // GET /users/:name/loans
   getUserLoans(name: string): LoanDto[] | null {
-    // Exposes internal structure and uses static state directly
-    const user = LibraryManager.users.find((u) => u.name != null && u.name === name) ?? null;
-    return user != null ? user.loans.map(toLoanDto) : null;
+    const loans = this.services.loanService.listLoansFor(name);
+    return loans != null ? loans.map(toLoanDto) : null;
   }
 
   // GET /books
-  getBooks(): BookDto[] { return LibraryManager.books.map(toBookDto); }
+  getBooks(): BookDto[] { return this.services.bookService.listBooks().map(toBookDto); }
 
   // GET /users
-  getUsers(): UserDto[] { return LibraryManager.users.map(toUserDto); }
+  getUsers(): UserDto[] { return this.services.userService.listUsers().map(toUserDto); }
 }
 
 export function createApp(): express.Express {
   const app = express();
   app.use(express.json());
-  const controller = new LibraryController();
+  const controller = new LibraryController(createServices());
 
   app.post('/loans', (req, res) => {
     res.json(controller.createLoan(req.body));
