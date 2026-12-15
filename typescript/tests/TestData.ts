@@ -13,30 +13,21 @@ import { User } from '../src/User.js';
 export const TestData = {
   /** Ajoute un livre papier disponible à la bibliothèque. */
   addBook(isbn: string): Book {
-    const book = new Book();
-    book.title = 'Livre ' + isbn;
-    book.author = 'Auteur inconnu';
-    book.isbn = isbn;
+    const book = new Book('Livre ' + isbn, 'Auteur inconnu', isbn);
     DatabaseHelper.books.push(book);
     return book;
   },
 
   /** Ajoute un livre numérique à la bibliothèque. */
   addEBook(isbn: string): EBook {
-    const ebook = new EBook();
-    ebook.title = 'Livre numérique ' + isbn;
-    ebook.author = 'Auteur inconnu';
-    ebook.isbn = isbn;
-    ebook.format = 'EPUB';
+    const ebook = new EBook('Livre numérique ' + isbn, 'Auteur inconnu', isbn, 'EPUB');
     DatabaseHelper.books.push(ebook);
     return ebook;
   },
 
   /** Ajoute un utilisateur. Types possibles : STUDENT, TEACHER, LIBRARIAN, GUEST. */
   addUser(name: string, type: string): User {
-    const user = new User();
-    user.name = name;
-    user.type = type;
+    const user = new User(name, type);
     DatabaseHelper.users.push(user);
     return user;
   },

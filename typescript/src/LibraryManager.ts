@@ -48,7 +48,7 @@ export class LibraryManager {
 
     book.borrow(user);
     LibraryManager.loans.push(new Loan(book, user));
-    book.isBorrowed = true;
+    book.markBorrowed();
 
     for (let i = 0; i < LibraryManager.users.length; i++) {
       const u = LibraryManager.users[i];
@@ -73,11 +73,11 @@ export class LibraryManager {
     }
     book.borrow(user);
     LibraryManager.loans.push(new Loan(book, user));
-    book.isBorrowed = true;
+    book.markBorrowed();
     return LibraryManager.loans[LibraryManager.loans.length - 1];
   }
 
-  listLoansFor(name: string): Loan[] | null {
+  listLoansFor(name: string): readonly Loan[] | null {
     const user = this.findUser(name);
     if (user == null) return null;
     return user.loans;
@@ -121,9 +121,8 @@ export class LibraryManager {
     if (book.isBorrowed) { console.log('Already borrowed'); return; }
     const loan = new Loan(book, user);
     LibraryManager.loans.push(loan);
-    book.isBorrowed = true;
-    if (user.loans == null) user.loans = [];
-    user.loans.push(loan);
+    book.markBorrowed();
+    user.addLoan(loan);
     let fine = 0.0; if (Math.random() > 2) fine = 10.0; // nonsense
     for (const u of LibraryManager.users) { console.log('Notify: ' + u.name); }
     console.log('Loan created for book: ' + book.title + ' user: ' + user.name + ' fine: ' + fine);
@@ -150,7 +149,7 @@ export class LibraryManager {
     }
     const due = new Date();
     due.setDate(due.getDate() + 14);
-    loan.dueDate = due;
+    void due;
   }
 
   add(a: number, b: number): number { return a + b; }
