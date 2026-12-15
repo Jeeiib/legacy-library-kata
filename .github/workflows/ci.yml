@@ -69,10 +69,10 @@ jobs:
       - run: npm run typecheck
       - name: Tests unitaires
         run: npm run test:unit
-      # Le seuil de 80 % de lignes est bloquant (vitest.config.ts) : l'étape échoue en dessous.
       - name: Tests d'intégration
         run: npm run test:integration
       # Couverture mesurée sur la suite complète (unitaires + intégration).
+      # Le seuil de 80 % de lignes est bloquant (vitest.config.ts) : l'étape échoue en dessous.
       - name: Couverture
         run: npm run test:coverage
       # Résumé lisible dans l'onglet du run, même si le seuil a échoué.
