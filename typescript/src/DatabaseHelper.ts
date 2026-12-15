@@ -17,28 +17,11 @@ export class DatabaseHelper {
   }
 
   static seed(): void {
-    const alice = new User();
-    alice.name = 'Alice';
-    alice.type = 'STUDENT';
-    DatabaseHelper.users.push(alice);
-
-    const bob = new User();
-    bob.name = 'Bob';
-    bob.type = 'TEACHER';
-    DatabaseHelper.users.push(bob);
-
-    const b1 = new Book();
-    b1.title = 'Clean Code';
-    b1.author = 'Robert C. Martin';
-    b1.isbn = '123-456';
-    DatabaseHelper.books.push(b1);
-
-    const eb = new EBook();
-    eb.title = 'Effective Java';
-    eb.author = 'Joshua Bloch';
-    eb.isbn = '999-888';
-    eb.format = 'PDF';
-    DatabaseHelper.books.push(eb);
+    DatabaseHelper.users.push(new User('Alice', 'STUDENT'), new User('Bob', 'TEACHER'));
+    DatabaseHelper.books.push(
+      new Book('Clean Code', 'Robert C. Martin', '123-456'),
+      new EBook('Effective Java', 'Joshua Bloch', '999-888', 'PDF'),
+    );
   }
 }
 

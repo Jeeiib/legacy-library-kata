@@ -1,0 +1,32 @@
+import { Calculator } from './Calculator.js';
+import { InMemoryBookRepository } from './repositories/BookRepository.js';
+import { InMemoryLoanRepository } from './repositories/LoanRepository.js';
+import { InMemoryUserRepository } from './repositories/UserRepository.js';
+import { BookService } from './services/BookService.js';
+import { FineService } from './services/FineService.js';
+import { LoanService } from './services/LoanService.js';
+import { ReservationService } from './services/ReservationService.js';
+import { UserService } from './services/UserService.js';
+
+export interface Services {
+  bookService: BookService;
+  userService: UserService;
+  loanService: LoanService;
+  reservationService: ReservationService;
+  fineService: FineService;
+  calculator: Calculator;
+}
+
+// Point unique d'assemblage des dépendances.
+export function createServices(random: () => number = () => Math.random()): Services {
+  const bookService = new BookService(new InMemoryBookRepository());
+  const userService = new UserService(new InMemoryUserRepository());
+  return {
+    bookService,
+    userService,
+    loanService: new LoanService(bookService, userService, new InMemoryLoanRepository()),
+    reservationService: new ReservationService(bookService, userService),
+    fineService: new FineService(random),
+    calculator: new Calculator(),
+  };
+}

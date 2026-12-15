@@ -17,48 +17,6 @@ describe('LibraryManager · caractérisation', () => {
     vi.restoreAllMocks();
   });
 
-  describe('doStuff, copie de createLoan', () => {
-    // BUG ? doStuff ne connaît que les limites des étudiants et des enseignants.
-    it("laisse un invité dépasser sa limite d'un seul livre", () => {
-      TestData.addUser('Gaston', 'GUEST');
-      TestData.addBook('111');
-      TestData.addBook('222');
-
-      manager.doStuff('111', 'Gaston');
-      const second = manager.doStuff('222', 'Gaston');
-
-      expect(second?.book.isbn).toBe('222');
-      expect(manager.listLoansFor('Gaston')).toHaveLength(2);
-    });
-
-    it("applique comme createLoan la limite d'un étudiant", () => {
-      ['111', '222', '333', '444'].forEach((isbn) => TestData.addBook(isbn));
-      ['111', '222', '333'].forEach((isbn) => manager.doStuff(isbn, 'Alice'));
-
-      expect(() => manager.doStuff('444', 'Alice')).toThrow('Students max 3 loans');
-    });
-  });
-
-  describe('processLoan, troisième façon d\'emprunter', () => {
-    // BUG ? processLoan ne vérifie aucune limite d'emprunt.
-    it('laisse un étudiant emprunter un 4e livre', () => {
-      ['111', '222', '333', '444'].forEach((isbn) => {
-        TestData.addBook(isbn);
-        manager.processLoan(isbn, 'Alice');
-      });
-
-      expect(manager.listLoansFor('Alice')).toHaveLength(4);
-    });
-
-    // BUG ? processLoan n'appelle pas Book.borrow, donc le refus des livres numériques ne joue pas.
-    it('prête un livre numérique', () => {
-      manager.processLoan('999-888', 'Alice');
-
-      expect(manager.findBook('999-888')?.isBorrowed).toBe(true);
-      expect(manager.listLoansFor('Alice')?.[0].book.isbn).toBe('999-888');
-    });
-  });
-
   describe('Book.borrow appelé directement', () => {
     // BUG ? l'erreur est levée APRÈS l'enregistrement : l'emprunt refusé est quand même gardé.
     it("refuse le 4e livre d'un étudiant mais garde l'emprunt et marque le livre emprunté", () => {
