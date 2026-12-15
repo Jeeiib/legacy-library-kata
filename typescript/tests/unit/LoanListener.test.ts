@@ -1,3 +1,4 @@
+import { BookAlreadyBorrowedError } from '../../src/errors.js';
 import { describe, expect, it } from 'vitest';
 import type { Book } from '../../src/Book.js';
 import type { Borrower } from '../../src/Borrower.js';
@@ -22,7 +23,8 @@ describe('LoanService · événement « livre emprunté »', () => {
 
     loanService.createLoan('123-456', 'Alice');
     TestData.for(database).addBook('222');
-    loanService.createLoan('123-456', 'Bob'); // déjà emprunté : refusé sans événement
+    // déjà emprunté : refusé sans événement
+    expect(() => loanService.createLoan('123-456', 'Bob')).toThrow(BookAlreadyBorrowedError);
 
     expect(listener.events).toHaveLength(1);
     expect(listener.events[0].book).toBe(bookService.findBook('123-456'));

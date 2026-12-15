@@ -8,17 +8,7 @@ export class LibraryController {
 
   // POST /loans
   createLoan(request: Record<string, string>): LoanDto {
-    const isbn = request['isbn'];
-    const userName = request['userName'];
-    const book = this.services.bookService.findBook(isbn);
-    if (book == null) throw new LoanTargetNotFoundError(`Book ${isbn} not found`);
-    if (this.services.userService.findUser(userName) == null) {
-      throw new LoanTargetNotFoundError(`User ${userName} not found`);
-    }
-    if (book.isBorrowed) throw new BookAlreadyBorrowedError(isbn);
-    const loan = this.services.loanService.createLoan(isbn, userName);
-    if (loan == null) throw new LoanTargetNotFoundError('Loan could not be created');
-    return toLoanDto(loan);
+    return toLoanDto(this.services.loanService.createLoan(request['isbn'], request['userName']));
   }
 
   // GET /users/:name/loans

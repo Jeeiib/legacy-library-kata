@@ -1,5 +1,5 @@
 import type { LoanListener } from '../LoanListener.js';
-import { LoanRefusedError } from '../errors.js';
+import { BookAlreadyBorrowedError, LoanRefusedError, LoanTargetNotFoundError } from '../errors.js';
 import { Loan } from '../Loan.js';
 import type { LoanRepository } from '../repositories/LoanRepository.js';
 import type { LoanPolicyRegistry } from '../policies/LoanPolicy.js';
@@ -16,10 +16,13 @@ export class LoanService {
     private readonly listeners: readonly LoanListener[] = [],
   ) {}
 
-  createLoan(isbn: string, userName: string): Loan | null {
-    const user = this.userService.findUser(userName);
+  // Chaque refus lève une erreur typée : à l'appelant de la traduire (null, code HTTP…).
+  createLoan(isbn: string, userName: string): Loan {
     const book = this.bookService.findBook(isbn);
-    if (book == null || user == null || book.isBorrowed) return null;
+    if (book == null) throw new LoanTargetNotFoundError(`Book ${isbn} not found`);
+    const user = this.userService.findUser(userName);
+    if (user == null) throw new LoanTargetNotFoundError(`User ${userName} not found`);
+    if (book.isBorrowed) throw new BookAlreadyBorrowedError(isbn);
     this.assertWithinLimit(user);
     if (!book.isLendable()) throw new LoanRefusedError('Cannot borrow EBooks!');
 
