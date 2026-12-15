@@ -4,7 +4,7 @@ import type { LoanRepository } from '../repositories/LoanRepository.js';
 import type { LoanPolicyRegistry } from '../policies/LoanPolicy.js';
 import type { BookService } from './BookService.js';
 import type { UserService } from './UserService.js';
-import type { User } from '../User.js';
+import type { Borrower } from '../Borrower.js';
 
 export class LoanService {
   constructor(
@@ -32,7 +32,7 @@ export class LoanService {
     return this.userService.findUser(userName)?.loans ?? null;
   }
 
-  private assertWithinLimit(user: User): void {
+  private assertWithinLimit(user: Borrower): void {
     const policy = this.policies.forUserType(user.type);
     if (policy != null && user.loans.length >= policy.maxLoans) {
       throw new LoanRefusedError(policy.refusalMessage);

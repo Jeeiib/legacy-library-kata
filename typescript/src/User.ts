@@ -1,6 +1,7 @@
+import type { Borrower } from './Borrower.js';
 import type { Loan } from './Loan.js';
 
-export class User {
+export class User implements Borrower {
   private readonly _loans: Loan[] = [];
 
   constructor(

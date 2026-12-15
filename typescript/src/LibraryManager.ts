@@ -3,19 +3,6 @@ import { createServices, type Services } from './composition.js';
 import type { Loan } from './Loan.js';
 import type { User } from './User.js';
 
-export interface ILibraryUser { // not used properly
-  borrow(): void;
-  returnBook(): void;
-  payFine(): void;
-  reserve(): void;
-  cancelReservation(): void;
-  exportCsv(): void;
-  importCsv(): void;
-  requestExtension(): void;
-  approveExtension(): void;
-  banUser(): void;
-}
-
 // Façade fine : délègue chaque opération au service qui en est responsable.
 export class LibraryManager {
   constructor(private readonly services: Services = createServices()) {}
