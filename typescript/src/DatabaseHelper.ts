@@ -1,5 +1,5 @@
-import { Book } from './Book.js';
-import { EBook } from './EBook.js';
+import type { Book } from './Book.js';
+import { BookFactory } from './BookFactory.js';
 import type { Loan } from './Loan.js';
 import { User } from './User.js';
 
@@ -19,8 +19,8 @@ export class DatabaseHelper {
   static seed(): void {
     DatabaseHelper.users.push(new User('Alice', 'STUDENT'), new User('Bob', 'TEACHER'));
     DatabaseHelper.books.push(
-      new Book('Clean Code', 'Robert C. Martin', '123-456'),
-      new EBook('Effective Java', 'Joshua Bloch', '999-888', 'PDF'),
+      BookFactory.create({ title: 'Clean Code', author: 'Robert C. Martin', isbn: '123-456' }),
+      BookFactory.create({ title: 'Effective Java', author: 'Joshua Bloch', isbn: '999-888', format: 'PDF' }),
     );
   }
 }

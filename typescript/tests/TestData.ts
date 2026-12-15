@@ -1,6 +1,7 @@
-import { Book } from '../src/Book.js';
+import type { Book } from '../src/Book.js';
+import { BookFactory } from '../src/BookFactory.js';
 import { DatabaseHelper } from '../src/DatabaseHelper.js';
-import { EBook } from '../src/EBook.js';
+import type { EBook } from '../src/EBook.js';
 import { User } from '../src/User.js';
 
 /**
@@ -13,14 +14,14 @@ import { User } from '../src/User.js';
 export const TestData = {
   /** Ajoute un livre papier disponible à la bibliothèque. */
   addBook(isbn: string): Book {
-    const book = new Book('Livre ' + isbn, 'Auteur inconnu', isbn);
+    const book = BookFactory.create({ title: 'Livre ' + isbn, author: 'Auteur inconnu', isbn });
     DatabaseHelper.books.push(book);
     return book;
   },
 
   /** Ajoute un livre numérique à la bibliothèque. */
   addEBook(isbn: string): EBook {
-    const ebook = new EBook('Livre numérique ' + isbn, 'Auteur inconnu', isbn, 'EPUB');
+    const ebook = BookFactory.create({ title: 'Livre numérique ' + isbn, author: 'Auteur inconnu', isbn, format: 'EPUB' }) as EBook;
     DatabaseHelper.books.push(ebook);
     return ebook;
   },
