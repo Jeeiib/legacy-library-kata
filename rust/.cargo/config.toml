@@ -1,0 +1,4 @@
+[env]
+# La « base de données » est une variable globale partagée par tous les tests :
+# ils doivent donc s'exécuter un par un, et non en parallèle.
+RUST_TEST_THREADS = "1"
