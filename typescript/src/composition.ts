@@ -1,4 +1,6 @@
 import { Calculator } from './Calculator.js';
+import { defaultLoanPolicies } from './policies/defaultPolicies.js';
+import { InMemoryLoanPolicyRegistry } from './policies/LoanPolicy.js';
 import { InMemoryBookRepository } from './repositories/BookRepository.js';
 import { InMemoryLoanRepository } from './repositories/LoanRepository.js';
 import { InMemoryUserRepository } from './repositories/UserRepository.js';
@@ -24,7 +26,7 @@ export function createServices(random: () => number = () => Math.random()): Serv
   return {
     bookService,
     userService,
-    loanService: new LoanService(bookService, userService, new InMemoryLoanRepository()),
+    loanService: new LoanService(bookService, userService, new InMemoryLoanRepository(), new InMemoryLoanPolicyRegistry(defaultLoanPolicies)),
     reservationService: new ReservationService(bookService, userService),
     fineService: new FineService(random),
     calculator: new Calculator(),
