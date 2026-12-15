@@ -32,9 +32,26 @@ describe('API de la bibliothèque', () => {
     expect(response.body.user.name).toBe('Alice');
   });
 
-  it.todo("GET /users/{name}/loans renvoie les emprunts de l'utilisateur");
+  it("GET /users/{name}/loans renvoie les emprunts de l'utilisateur", async () => {
+    await request(app).post('/loans').send({ isbn: '123-456', userName: 'Alice' });
 
-  it.todo('GET /users/{name}/loans renvoie une liste vide pour un utilisateur sans emprunt');
+    const response = await request(app).get('/users/Alice/loans');
 
-  it.todo('GET /users/{name}/loans répond 404 pour un utilisateur inconnu');
+    expect(response.status).toBe(200);
+    expect(response.body).toHaveLength(1);
+    expect(response.body[0].book.isbn).toBe('123-456');
+  });
+
+  it('GET /users/{name}/loans renvoie une liste vide pour un utilisateur sans emprunt', async () => {
+    const response = await request(app).get('/users/Bob/loans');
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual([]);
+  });
+
+  it('GET /users/{name}/loans répond 404 pour un utilisateur inconnu', async () => {
+    const response = await request(app).get('/users/Inconnu/loans');
+
+    expect(response.status).toBe(404);
+  });
 });

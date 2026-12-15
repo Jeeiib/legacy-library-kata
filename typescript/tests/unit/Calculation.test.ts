@@ -18,11 +18,19 @@ describe('LibraryManager · calculs', () => {
     expect(result).toBe(5);
   });
 
-  it.todo('soustrait deux nombres');
+  it('soustrait deux nombres', () => {
+    expect(manager.sub(7, 2)).toBe(5);
+  });
 
-  it.todo('multiplie deux nombres');
+  it('multiplie deux nombres', () => {
+    expect(manager.mul(4, 3)).toBe(12);
+  });
 
-  it.todo('divise deux nombres entiers, sans garder les décimales (7 / 2 = 3)');
+  it('divise deux nombres entiers, sans garder les décimales (7 / 2 = 3)', () => {
+    expect(manager.div(7, 2)).toBe(3);
+  });
 
-  it.todo('refuse une division par zéro');
+  it('refuse une division par zéro', () => {
+    expect(() => manager.div(7, 0)).toThrow('Division by zero');
+  });
 });

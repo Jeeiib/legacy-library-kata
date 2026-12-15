@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { DatabaseHelper } from '../../src/DatabaseHelper.js';
 import { LibraryManager } from '../../src/LibraryManager.js';
+import { TestData } from '../TestData.js';
 
 // Étape 2 · Rechercher un livre ou un utilisateur.
 describe('LibraryManager · recherche', () => {
@@ -23,11 +24,24 @@ describe('LibraryManager · recherche', () => {
     expect(book?.title).toBe('Clean Code');
   });
 
-  it.todo('ne trouve aucun livre pour un ISBN inconnu');
+  it('ne trouve aucun livre pour un ISBN inconnu', () => {
+    expect(manager.findBook('000-000')).toBeNull();
+  });
 
-  it.todo('trouve un utilisateur grâce à son nom');
+  it('trouve un utilisateur grâce à son nom', () => {
+    const user = manager.findUser('Bob');
 
-  it.todo('ne trouve aucun utilisateur pour un nom inconnu');
+    expect(user?.name).toBe('Bob');
+    expect(user?.type).toBe('TEACHER');
+  });
 
-  it.todo('trouve un livre ajouté par le test');
+  it('ne trouve aucun utilisateur pour un nom inconnu', () => {
+    expect(manager.findUser('Inconnu')).toBeNull();
+  });
+
+  it('trouve un livre ajouté par le test', () => {
+    const added = TestData.addBook('111');
+
+    expect(manager.findBook('111')).toBe(added);
+  });
 });
