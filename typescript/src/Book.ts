@@ -1,6 +1,3 @@
-import { Loan } from './Loan.js';
-import type { User } from './User.js';
-
 export class Book {
   private borrowed = false;
 
@@ -15,16 +12,10 @@ export class Book {
   get isbn(): string { return this._isbn; }
   get isBorrowed(): boolean { return this.borrowed; }
 
+  // Un livre papier peut être prêté ; les sous-types numériques le refusent.
+  isLendable(): boolean { return true; }
+
   markBorrowed(): void {
     this.borrowed = true;
-  }
-
-  // Comportement hérité : l'erreur est levée APRÈS l'enregistrement de l'emprunt.
-  borrow(user: User): void {
-    this.markBorrowed();
-    user.addLoan(new Loan(this, user));
-    if (user.type === 'STUDENT' && user.loans.length > 3) {
-      throw new Error('Too many loans');
-    }
   }
 }

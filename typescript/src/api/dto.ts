@@ -17,8 +17,9 @@ export interface LoanUserDto {
   notes?: string;
 }
 
-export interface UserDto extends LoanUserDto {
-  loans: LoanDto[];
+export interface UserDto {
+  name: string;
+  type: string;
 }
 
 export interface LoanDto {
@@ -47,5 +48,5 @@ export function toLoanDto(loan: Loan): LoanDto {
 }
 
 export function toUserDto(user: User): UserDto {
-  return { name: user.name, type: user.type, notes: user.notes, loans: user.loans.map(toLoanDto) };
+  return { name: user.name, type: user.type };
 }

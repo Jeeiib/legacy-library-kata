@@ -1,4 +1,4 @@
-import { DatabaseHelper } from '../DatabaseHelper.js';
+import type { InMemoryDatabase } from '../InMemoryDatabase.js';
 import type { User } from '../User.js';
 
 export interface UserRepository {
@@ -8,7 +8,11 @@ export interface UserRepository {
 }
 
 export class InMemoryUserRepository implements UserRepository {
-  constructor(private readonly users: User[] = DatabaseHelper.users) {}
+  private readonly users: User[];
+
+  constructor(database: InMemoryDatabase) {
+    this.users = database.users;
+  }
 
   findByName(name: string): User | null {
     return this.users.find((user) => user.name === name) ?? null;

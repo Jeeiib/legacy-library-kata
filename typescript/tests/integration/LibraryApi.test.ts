@@ -1,17 +1,17 @@
 import request from 'supertest';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { DatabaseHelper } from '../../src/DatabaseHelper.js';
-import { createApp } from '../../src/LibraryController.js';
+import { createServices } from '../../src/composition.js';
+import { seededDatabase } from '../../src/InMemoryDatabase.js';
+import { createApp, LibraryController } from '../../src/LibraryController.js';
 
 // Étape 6 · Test d'intégration : on appelle la vraie API HTTP (controller + manager + données),
 // sans démarrer de serveur ni de navigateur, grâce à supertest.
 describe('API de la bibliothèque', () => {
-  const app = createApp();
+  let app: ReturnType<typeof createApp>;
 
   beforeEach(() => {
-    // La « base de données » est partagée par tous les tests (tableaux statiques) :
-    // on la remet dans son état de départ avant chaque test.
-    DatabaseHelper.reset();
+    const database = seededDatabase();
+    app = createApp(new LibraryController(createServices({ database })));
   });
 
   it('GET /books renvoie la liste des livres', async () => {
