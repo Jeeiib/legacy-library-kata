@@ -1,4 +1,4 @@
-import { ConsoleNotifier, type LoanListener } from './LoanListener.js';
+import type { LoanListener } from './LoanListener.js';
 import { seededDatabase, type InMemoryDatabase } from './InMemoryDatabase.js';
 import { Calculator } from './Calculator.js';
 import { defaultLoanPolicies } from './policies/defaultPolicies.js';
@@ -29,7 +29,7 @@ export interface ServiceOptions {
 }
 
 export function createServices(
-  { database = seededDatabase(), random = () => Math.random(), listeners = [new ConsoleNotifier()] }: ServiceOptions = {},
+  { database = seededDatabase(), random = () => Math.random(), listeners = [] }: ServiceOptions = {},
 ): Services {
   const bookService = new BookService(new InMemoryBookRepository(database));
   const userService = new UserService(new InMemoryUserRepository(database));

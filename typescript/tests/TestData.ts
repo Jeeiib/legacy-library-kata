@@ -2,7 +2,7 @@ import type { Book } from '../src/Book.js';
 import { BookFactory } from '../src/BookFactory.js';
 import type { InMemoryDatabase } from '../src/InMemoryDatabase.js';
 import type { EBook } from '../src/EBook.js';
-import { User } from '../src/User.js';
+import { User, type UserType } from '../src/User.js';
 
 /**
  * Aide pour préparer les données d'un test (la partie « Arrange »).
@@ -29,7 +29,7 @@ export const TestData = {
     },
 
     /** Ajoute un utilisateur. Types possibles : STUDENT, TEACHER, LIBRARIAN, GUEST. */
-    addUser(name: string, type: string): User {
+    addUser(name: string, type: UserType): User {
       const user = new User(name, type);
       database.users.push(user);
       return user;
