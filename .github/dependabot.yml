@@ -1,0 +1,29 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /typescript
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "build(deps)"
+      prefix-development: "build(deps-dev)"
+    groups:
+      dev-dependencies:
+        dependency-type: development
+        # Les majeures arrivent chacune dans leur PR : une seule cassante ne bloque plus les correctifs du groupe.
+        update-types: ["minor", "patch"]
+    # @types/node reste aligné sur le runtime : il suit la version majeure de Node choisie volontairement.
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "ci(deps)"
+    groups:
+      github-actions:
+        patterns: ["*"]

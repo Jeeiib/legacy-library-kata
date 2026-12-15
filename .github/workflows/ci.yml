@@ -1,0 +1,88 @@
+# CI : analyse des workflows, puis typecheck et tests Vitest avec couverture (shift-left : on casse tôt, sur la PR).
+# Les noms de jobs (actionlint, tests) sont des checks requis par le ruleset de `main` :
+# ne pas les renommer, ne pas les passer en matrice.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**"]
+  workflow_dispatch:
+
+# Moindre privilège : rien par défaut, chaque job déclare ce dont il a besoin.
+permissions: {}
+
+# On annule les exécutions obsolètes sur PR, jamais sur main.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  actionlint:
+    name: actionlint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    env:
+      ACTIONLINT_VERSION: 1.7.12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      # Binaire officiel vérifié par somme de contrôle : pas d'action tierce de plus.
+      - name: Installer actionlint (checksum vérifié)
+        run: |
+          set -euo pipefail
+          base="https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}"
+          tarball="actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          curl -sSfL -o "$tarball" "${base}/${tarball}"
+          curl -sSfL -o checksums.txt "${base}/actionlint_${ACTIONLINT_VERSION}_checksums.txt"
+          sha256sum --check --ignore-missing checksums.txt
+          tar -xzf "$tarball" actionlint
+      - name: Analyser les workflows
+        run: ./actionlint -color
+
+  tests:
+    name: tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    # Le kata existe en quatre langages ; ce dépôt ne travaille que la version TypeScript.
+    defaults:
+      run:
+        working-directory: typescript
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: typescript/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - name: Tests unitaires
+        run: npm run test:unit
+      # Le seuil de 80 % de lignes est bloquant (vitest.config.ts) : l'étape échoue en dessous.
+      - name: Tests d'intégration
+        run: npm run test:integration
+      # Couverture mesurée sur la suite complète (unitaires + intégration).
+      - name: Couverture
+        run: npm run test:coverage
+      # Résumé lisible dans l'onglet du run, même si le seuil a échoué.
+      - name: Résumé de couverture
+        if: ${{ !cancelled() && hashFiles('typescript/coverage/coverage-summary.json') != '' }}
+        run: |
+          {
+            echo "### Couverture des tests"
+            echo
+            echo "| Métrique | Couvert | Total | % |"
+            echo "|---|---|---|---|"
+            jq -r '.total | to_entries[] | "| \(.key) | \(.value.covered) | \(.value.total) | \(.value.pct) |"' coverage/coverage-summary.json
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -260,8 +260,19 @@ curl http://localhost:8080/books
 curl http://localhost:8080/users
 ```
 
-## 🔁 Intégration continue
-Chaque langage a son workflow GitHub Actions (`.github/workflows/<langage>.yml`), avec deux étapes séparées : tests unitaires, puis tests d'intégration. Il se déclenche sur les branches autres que `main`, et seulement quand des fichiers de ce langage ont changé.
+## 🔁 Intégration continue et règles du dépôt
+
+Ce fork ne travaille que la version **TypeScript** du kata : les quatre workflows d'origine (un par langage) sont remplacés par une CI unique. Il reprend les règles de mon socle ([Jeeiib/socle-web](https://github.com/Jeeiib/socle-web)), adaptées à TypeScript :
+
+- **CI** (`.github/workflows/ci.yml`) : actionlint, puis dans `typescript/` : `npm ci`, `npm run typecheck`, tests unitaires, tests d'intégration et couverture Vitest (seuil de 80 % des lignes bloquant, réglé dans `typescript/vitest.config.ts`).
+- **Sécurité** (`.github/workflows/security.yml`) : gitleaks sur tout l'historique, `npm audit`, Semgrep, CodeQL. Relancé chaque lundi.
+- **Dépendances** : Dependabot (npm et GitHub Actions), fusion automatique des mineures et correctifs une fois la CI verte.
+- **Branche `main` protégée** (`.github/rulesets/main.json`, appliqué par `scripts/appliquer-ruleset.sh`) : PR obligatoire, squash seul, checks `actionlint` et `tests` requis.
+- **Commits** : Conventional Commits, vérifiés par le hook `commit-msg`. Après un clone, activer les hooks une fois :
+
+```bash
+git config core.hooksPath .githooks
+```
 
 ## 📚 Ressources
 - [Clean Code - Robert C. Martin](https://www.oreilly.com/library/view/clean-code/9780136083238/)
